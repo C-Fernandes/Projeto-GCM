@@ -45,7 +45,7 @@ Para dar saída no estoque:
 curl -i -X PUT http://localhost:8080/loja/produto/1/saida -H "Content-Type: application/json" -d '{"quantidade":4}'
 ```
 
-O retorno é `200` com `codigo` e o `estoque` já descontado. Quantidade ausente, não inteira, menor que 1 ou maior que o estoque atual retorna `400`. Produto inexistente retorna `404`. Em qualquer erro, o estoque fica como estava.
+O retorno é `200` com `codigo` e o `estoque` já descontado. A saída pode deixar o estoque negativo. Quantidade ausente, não inteira, menor que 1 ou que produza saldo abaixo do limite de inteiro retorna `400`. Produto inexistente retorna `404`. Em qualquer erro, o estoque fica como estava.
 
 Para registrar uma venda:
 
