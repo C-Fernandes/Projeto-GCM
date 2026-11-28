@@ -32,8 +32,17 @@ public class Produto {
 
     public Produto comSaida(Integer quantidade) {
         validarQuantidade(quantidade);
+        try {
+            return new Produto(codigo, preco, Math.subtractExact(estoque, quantidade));
+        } catch (ArithmeticException e) {
+            throw new DadosInvalidosException("Quantidade excede o limite do estoque.");
+        }
+    }
+
+    public Produto comSaidaParaVenda(Integer quantidade) {
+        validarQuantidade(quantidade);
         if (quantidade > estoque) throw new EstoqueInsuficienteException();
-        return new Produto(codigo, preco, estoque - quantidade);
+        return comSaida(quantidade);
     }
 
     private static void validarQuantidade(Integer quantidade) {
