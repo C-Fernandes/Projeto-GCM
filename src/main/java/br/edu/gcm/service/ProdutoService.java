@@ -5,7 +5,6 @@ import br.edu.gcm.model.ItemVenda;
 import br.edu.gcm.model.Produto;
 import br.edu.gcm.model.Venda;
 import br.edu.gcm.exception.DadosInvalidosException;
-import br.edu.gcm.exception.EstoqueInsuficienteException;
 import br.edu.gcm.exception.ProdutoDuplicadoException;
 import br.edu.gcm.exception.ProdutoNaoEncontradoException;
 import java.util.ArrayList;
@@ -44,10 +43,6 @@ public class ProdutoService {
 
     public synchronized Produto saida(Integer codigo, Integer quantidade) {
         validarCodigo(codigo);
-        Produto existente = produtos.get(codigo);
-        if (existente != null && quantidade != null && quantidade > existente.getEstoque()) {
-            throw new EstoqueInsuficienteException();
-        }
         Produto produto = produtos.computeIfPresent(codigo, (chave, atual) -> atual.comSaida(quantidade));
         if (produto == null) throw new ProdutoNaoEncontradoException();
         return produto;
