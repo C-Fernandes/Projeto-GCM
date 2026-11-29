@@ -77,3 +77,19 @@ mvn verify
 ## Documentação da API
 
 Com a aplicação em execução, acesse http://localhost:8080/swagger-ui.html para consultar e testar os endpoints. A descrição OpenAPI em JSON está em http://localhost:8080/v3/api-docs. Erros retornam um objeto com `status` e `mensagem`.
+
+## Integração contínua
+
+Os workflows ficam em `.github/workflows/`:
+
+- `build-feature.yml` (Build de feature): a cada push em `feature/**`, resolve as dependências e compila, sem executar os testes.
+- `validacao-pull-request.yml` (Validação de pull request): a cada abertura ou atualização de pull request para `develop`, compila e executa os testes sobre o resultado do merge com a `develop`.
+- `tag-integracao.yml` (Marcação da configuração integrada): quando um pull request de uma branch `feature/` é aceito na `develop`, cria ou atualiza a tag `build-<nome da branch sem feature/>` no commit do merge.
+
+### Proteção da branch develop
+
+A `develop` tem uma regra de proteção de branch (Settings > Branches) com:
+
+- Check obrigatório: `Validar pull request`, o job do workflow de validação, vindo do GitHub Actions. O merge fica bloqueado enquanto esse check estiver pendente ou com falha.
+- Branch atualizada antes do merge: o pull request precisa estar em dia com a `develop`, para que o check valide exatamente o que será integrado.
+- Regras aplicadas também a administradores, sem push forçado e sem exclusão da branch.
