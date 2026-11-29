@@ -93,3 +93,7 @@ A `develop` tem uma regra de proteção de branch (Settings > Branches) com:
 - Check obrigatório: `Validar pull request`, o job do workflow de validação, vindo do GitHub Actions. O merge fica bloqueado enquanto esse check estiver pendente ou com falha.
 - Branch atualizada antes do merge: o pull request precisa estar em dia com a `develop`, para que o check valide exatamente o que será integrado.
 - Regras aplicadas também a administradores, sem push forçado e sem exclusão da branch.
+
+### Demonstração
+
+A sequência exigida na Tarefa 02 foi executada na branch `feature/21-demonstracao-workflows`: push com build bem-sucedido, pull request com um teste quebrado (validação falha e merge bloqueado), novo push com a correção (validação passa) e merge com criação da tag `build-21-demonstracao-workflows`. Os links das execuções estão na issue #21.
