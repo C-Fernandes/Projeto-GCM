@@ -98,13 +98,32 @@ class ProdutoServiceTest {
     }
 
     @Test
-    void saidaRejeitaQuantidadeInvalidaOuMaiorQueEstoqueSemAlterarEstoque() {
+    void saidaRejeitaQuantidadeInvalidaSemAlterarEstoque() {
         cadastrar(1, "1", 5);
         for (Integer quantidade : Arrays.asList(null, 0, -1)) {
             assertThrows(DadosInvalidosException.class, () -> service.saida(1, quantidade));
         }
-        assertThrows(EstoqueInsuficienteException.class, () -> service.saida(1, 6));
         assertEquals(5, service.buscar(1).getEstoque());
+    }
+
+    @Test
+    void saidaMaiorQueSaldoPermiteEstoqueNegativoEAteLimiteInteiro() {
+        cadastrar(1, "1", 5);
+        assertEquals(-1, service.saida(1, 6).getEstoque());
+        assertEquals(Integer.MIN_VALUE, service.saida(1, Integer.MAX_VALUE).getEstoque());
+        assertThrows(DadosInvalidosException.class, () -> service.saida(1, 1));
+        assertEquals(Integer.MIN_VALUE, service.buscar(1).getEstoque());
+    }
+
+    @Test
+    void vendaComEstoqueNegativoRejeitaEProtegeOutrosItens() {
+        cadastrar(1, "1", 5);
+        cadastrar(2, "1", 0);
+        service.saida(2, 1);
+        assertThrows(EstoqueInsuficienteException.class,
+                () -> service.vender(List.of(new ItemPedido(1, 1), new ItemPedido(2, 1))));
+        assertEquals(5, service.buscar(1).getEstoque());
+        assertEquals(-1, service.buscar(2).getEstoque());
     }
 
     @Test

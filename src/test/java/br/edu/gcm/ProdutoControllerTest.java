@@ -162,18 +162,31 @@ class ProdutoControllerTest {
     }
 
     @Test
-    void saidaMaiorQueOEstoqueRetorna400SemAlterarEstoque() throws Exception {
+    void saidaMaiorQueOEstoqueRetornaSaldoNegativo() throws Exception {
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":303,\"preco\":10}"))
                 .andExpect(status().isCreated());
         mvc.perform(put("/loja/produto/303/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-1}", true));
         mvc.perform(put("/loja/produto/303/entrada").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":5}"))
                 .andExpect(status().isOk());
         mvc.perform(put("/loja/produto/303/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":6}"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.mensagem").value("Estoque insuficiente para a saída."));
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-2}", true));
         mvc.perform(get("/loja/produto/303/estoque"))
-                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":5}", true));
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-2}", true));
+    }
+
+    @Test
+    void saidaAbaixoDoLimiteInteiroRetorna400SemAlterarEstoque() throws Exception {
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":304,\"preco\":10}"))
+                .andExpect(status().isCreated());
+        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":2147483647}"))
+                .andExpect(status().isOk());
+        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(Integer.MIN_VALUE));
+        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/loja/produto/304/estoque"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(Integer.MIN_VALUE));
     }
 
     @Test
@@ -199,6 +212,7 @@ class ProdutoControllerTest {
     void documentaSaidaNoOpenApi() throws Exception {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/loja/produto/{codigo}/saida'].put.description").value(org.hamcrest.Matchers.containsString("negativo")))
                 .andExpect(jsonPath("$.paths['/loja/produto/{codigo}/saida'].put.responses['200']").exists())
                 .andExpect(jsonPath("$.paths['/loja/produto/{codigo}/saida'].put.responses['400']").exists())
                 .andExpect(jsonPath("$.paths['/loja/produto/{codigo}/saida'].put.responses['404']").exists());

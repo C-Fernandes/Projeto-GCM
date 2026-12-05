@@ -1,0 +1,29 @@
+name: Marcação da configuração integrada
+
+on:
+  pull_request:
+    branches:
+      - develop
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+jobs:
+  marcar:
+    name: Marcar configuração integrada
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'feature/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o commit do merge na develop
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - name: Criar ou atualizar a tag de build
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          TAG="build-${BRANCH#feature/}"
+          git tag --force "$TAG"
+          git push --force origin "refs/tags/$TAG"
