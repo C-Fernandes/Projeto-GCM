@@ -8,6 +8,7 @@ import br.edu.gcm.exception.ProdutoDuplicadoException;
 import br.edu.gcm.exception.ProdutoNaoEncontradoException;
 import br.edu.gcm.model.ItemPedido;
 import br.edu.gcm.model.Produto;
+import br.edu.gcm.model.TipoProduto;
 import br.edu.gcm.model.Venda;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -18,6 +19,28 @@ import org.junit.jupiter.api.Test;
 /** Testes unitários da camada de serviço, sem passar pela API REST (Issue #7). */
 class ProdutoServiceTest {
     private ProdutoService service;
+
+    @Test
+    void cadastraProdutoNormalPorPadraoEDestaqueComDezPontos() {
+        assertEquals(TipoProduto.NORMAL, service.cadastrar(new Produto(1, BigDecimal.ONE)).getTipo());
+        Produto destaque = service.cadastrar(new Produto(2, BigDecimal.ONE, TipoProduto.DESTAQUE));
+        assertEquals(TipoProduto.DESTAQUE, destaque.getTipo());
+        assertEquals(10, destaque.getPontuacaoPopularidade());
+    }
+
+    @Test
+    void vendaSomaPontosPelaQuantidadeTotalDoProdutoEmCadaVenda() {
+        service.cadastrar(new Produto(1, BigDecimal.ONE, TipoProduto.DESTAQUE));
+        service.entrada(1, 100);
+        service.vender(List.of(new ItemPedido(1, 54)));
+        assertEquals(15, service.buscar(1).getPontuacaoPopularidade());
+        service.vender(List.of(new ItemPedido(1, 6), new ItemPedido(1, 4)));
+        assertEquals(16, service.buscar(1).getPontuacaoPopularidade());
+        service.vender(List.of(new ItemPedido(1, 9)));
+        assertEquals(16, service.buscar(1).getPontuacaoPopularidade());
+        assertThrows(EstoqueInsuficienteException.class, () -> service.vender(List.of(new ItemPedido(1, 100))));
+        assertEquals(16, service.buscar(1).getPontuacaoPopularidade());
+    }
 
     @BeforeEach
     void setUp() {

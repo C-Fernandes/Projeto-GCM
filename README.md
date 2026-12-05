@@ -15,6 +15,8 @@ mvn spring-boot:run
 
 A API fica disponível em `http://localhost:8080`.
 
+No cadastro, `tipo` aceita `NORMAL`, `DESTAQUE` ou `IMPORTADO`. Quando omitido, o tipo é `NORMAL`. Um produto `DESTAQUE` começa com 10 pontos de popularidade e ganha um ponto para cada 10 unidades vendidas do produto em cada venda. O reajuste de produtos importados será implementado separadamente.
+
 Para cadastrar um produto:
 
 ```sh
