@@ -51,6 +51,7 @@ public class ProdutoService {
     public synchronized Venda vender(List<ItemPedido> pedidos) {
         if (pedidos == null || pedidos.isEmpty()) throw new DadosInvalidosException("Informe ao menos um item na venda.");
         Map<Integer, Produto> atualizados = new HashMap<>();
+        Map<Integer, Integer> quantidades = new HashMap<>();
         List<ItemVenda> itens = new ArrayList<>();
         for (ItemPedido pedido : pedidos) {
             if (pedido == null) throw new DadosInvalidosException("Item da venda inválido.");
@@ -58,8 +59,10 @@ public class ProdutoService {
             Produto atual = atualizados.containsKey(pedido.codigo()) ? atualizados.get(pedido.codigo()) : buscar(pedido.codigo());
             Produto novo = atual.comSaidaParaVenda(pedido.quantidade());
             atualizados.put(pedido.codigo(), novo);
+            quantidades.merge(pedido.codigo(), pedido.quantidade(), Math::addExact);
             itens.add(new ItemVenda(novo, pedido.quantidade()));
         }
+        atualizados.replaceAll((codigo, produto) -> produto.comPontosDeVenda(quantidades.get(codigo)));
         produtos.putAll(atualizados);
         return new Venda(itens);
     }

@@ -21,9 +21,23 @@ class ProdutoControllerTest {
     void cadastraEConsultaEstoque() throws Exception {
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"codigo\":101,\"preco\":12.50}"))
-                .andExpect(status().isCreated()).andExpect(content().json("{\"codigo\":101,\"preco\":12.50,\"estoque\":0}", true));
+                .andExpect(status().isCreated()).andExpect(content().json("{\"codigo\":101,\"preco\":12.50,\"estoque\":0,\"tipo\":\"NORMAL\"}", true));
         mvc.perform(get("/loja/produto/101/estoque"))
                 .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":101,\"estoque\":0}", true));
+    }
+
+    @Test
+    void cadastroAceitaTiposEInicializaPontuacaoDoDestaque() throws Exception {
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":1101,\"preco\":10,\"tipo\":\"DESTAQUE\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.tipo").value("DESTAQUE"))
+                .andExpect(jsonPath("$.pontuacaoPopularidade").value(10));
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":1102,\"preco\":10,\"tipo\":\"IMPORTADO\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.tipo").value("IMPORTADO"));
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":1103,\"preco\":10,\"tipo\":\"INVALIDO\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
