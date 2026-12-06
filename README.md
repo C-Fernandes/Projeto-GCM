@@ -23,7 +23,7 @@ Para cadastrar um produto:
 curl -i -X POST http://localhost:8080/loja/produto -H "Content-Type: application/json" -d '{"codigo":1,"preco":12.50}'
 ```
 
-O retorno é `201` com `codigo`, `preco` e `estoque` inicial igual a zero. Campos obrigatórios ausentes ou com tipo inválido retornam `400`; código já cadastrado retorna `409`.
+O retorno é `201` com `codigo`, `preco` e `estoque` inicial igual a zero. Campos obrigatórios ausentes ou com tipo inválido e preço negativo retornam `400`, sem cadastrar o produto; código já cadastrado retorna `409`.
 
 Para consultar o estoque:
 
