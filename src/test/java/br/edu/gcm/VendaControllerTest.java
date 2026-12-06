@@ -40,11 +40,12 @@ class VendaControllerTest {
     }
 
     @Test
-    void vendaComEstoqueInsuficienteRetorna400SemAlterarNenhumEstoque() throws Exception {
+    void vendaComEstoqueInsuficienteRetorna409SemAlterarNenhumEstoque() throws Exception {
         cadastrarComEstoque(404, "10", 5);
         cadastrarComEstoque(405, "10", 1);
         vender("{\"itens\":[{\"codigo\":404,\"quantidade\":2},{\"codigo\":405,\"quantidade\":2}]}")
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+                .andExpect(status().isConflict())
+                .andExpect(content().json("{\"erro\":\"Estoque insuficiente para o produto 405\"}", true));
         assertEstoque(404, 5);
         assertEstoque(405, 1);
     }
@@ -53,7 +54,7 @@ class VendaControllerTest {
     void vendaSomaItensRepetidosDoMesmoProduto() throws Exception {
         cadastrarComEstoque(406, "2.50", 5);
         vender("{\"itens\":[{\"codigo\":406,\"quantidade\":3},{\"codigo\":406,\"quantidade\":3}]}")
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isConflict());
         assertEstoque(406, 5);
         vender("{\"itens\":[{\"codigo\":406,\"quantidade\":2},{\"codigo\":406,\"quantidade\":3}]}")
                 .andExpect(status().isCreated())
