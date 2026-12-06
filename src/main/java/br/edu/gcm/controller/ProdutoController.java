@@ -6,6 +6,7 @@ import br.edu.gcm.dto.ProdutoCadastroDTO;
 import br.edu.gcm.dto.ProdutoDTO;
 import br.edu.gcm.dto.EstoqueDTO;
 import br.edu.gcm.dto.ErroDTO;
+import br.edu.gcm.dto.ErroEstoqueDTO;
 import br.edu.gcm.dto.MovimentacaoEstoqueDTO;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,11 +62,12 @@ public class ProdutoController {
         return mapper.paraEstoqueDTO(service.entrada(codigo, dados.quantidade()));
     }
 
-    @Operation(summary = "Registrar saída de estoque", description = "Subtrai a quantidade informada do estoque, que pode ficar negativo. Se der erro, o estoque não muda.")
+    @Operation(summary = "Registrar saída de estoque", description = "Subtrai a quantidade informada do estoque, que não pode ficar negativo. Se der erro, o estoque não muda.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Estoque atualizado", content = @Content(schema = @Schema(implementation = EstoqueDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Quantidade ausente, não inteira, menor que 1 ou resultado fora do limite inteiro", content = @Content(schema = @Schema(implementation = ErroDTO.class))),
-        @ApiResponse(responseCode = "404", description = "Produto não encontrado", content = @Content(schema = @Schema(implementation = ErroDTO.class)))
+        @ApiResponse(responseCode = "400", description = "Quantidade ausente, não inteira ou menor que 1", content = @Content(schema = @Schema(implementation = ErroDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Produto não encontrado", content = @Content(schema = @Schema(implementation = ErroDTO.class))),
+        @ApiResponse(responseCode = "409", description = "Estoque insuficiente", content = @Content(schema = @Schema(implementation = ErroEstoqueDTO.class)))
     })
     @PutMapping("/{codigo}/saida")
     public EstoqueDTO saida(@PathVariable Integer codigo, @Valid @RequestBody MovimentacaoEstoqueDTO dados) {
