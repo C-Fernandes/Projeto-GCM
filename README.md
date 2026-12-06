@@ -15,7 +15,7 @@ mvn spring-boot:run
 
 A API fica disponível em `http://localhost:8080`.
 
-No cadastro, `tipo` aceita `NORMAL`, `DESTAQUE` ou `IMPORTADO`. Quando omitido, o tipo é `NORMAL`. Um produto `DESTAQUE` começa com 10 pontos de popularidade e ganha um ponto para cada 10 unidades vendidas do produto em cada venda. O reajuste de produtos importados será implementado separadamente.
+No cadastro, `tipo` aceita `NORMAL`, `DESTAQUE` ou `IMPORTADO`. Quando omitido, o tipo é `NORMAL`. Um produto `DESTAQUE` começa com 10 pontos de popularidade e ganha um ponto para cada 10 unidades vendidas do produto em cada venda. Um produto `IMPORTADO` tem os mesmos atributos do normal e é o único tipo que recebe o reajuste de preço.
 
 Para cadastrar um produto:
 
@@ -57,6 +57,14 @@ curl -i -X POST http://localhost:8080/loja/venda -H "Content-Type: application/j
 
 O retorno é `201` com o `total` da venda e, para cada item, `codigo`, `quantidade`, `subtotal` (`preco × quantidade`) e o `estoque` depois da saída. Lista de itens ausente ou vazia ou item com campo inválido retorna `400`. Produto inexistente retorna `404`. Estoque insuficiente em algum item retorna `409` com `{"erro": "Estoque insuficiente para o produto <codigo>"}`. A venda é tudo ou nada: se um item der erro, nenhum estoque muda.
 
+Para reajustar o preço dos produtos importados:
+
+```sh
+curl -i -X PUT http://localhost:8080/loja/produto/reajuste -H "Content-Type: application/json" -d '{"taxa":10.5}'
+```
+
+O retorno é `200` com a lista dos produtos importados já com o novo preço, arredondado para duas casas (200,00 com taxa 10,5 vira 221,00). Os outros tipos não mudam. Taxa ausente, não numérica ou menor que -100 retorna `400`, e nenhum preço muda.
+
 ## Front-end (console)
 
 Com a API em execução, em outro terminal:
@@ -75,6 +83,7 @@ mvn verify
 
 - `ProdutoServiceTest`: testes unitários da camada de serviço, chamando as cinco operações direto, sem a API.
 - `ProdutoControllerTest` e `VendaControllerTest`: testes da API REST, cobrindo sucesso, códigos `200`, `201`, `400`, `404` e `409`, estoque após cada operação e atomicidade da venda.
+- `ProdutoImportadoServiceTest` e `ReajusteControllerTest`: cadastro do produto importado e reajuste de preço, no serviço e na API.
 
 ## Documentação da API
 

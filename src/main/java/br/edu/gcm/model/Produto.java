@@ -3,8 +3,11 @@ package br.edu.gcm.model;
 import br.edu.gcm.exception.DadosInvalidosException;
 import br.edu.gcm.exception.EstoqueInsuficienteException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class Produto {
+    private static final BigDecimal TAXA_MINIMA = new BigDecimal("-100");
+
     private final Integer codigo;
     private final BigDecimal preco;
     private final Integer estoque;
@@ -52,6 +55,17 @@ public class Produto {
         } catch (ArithmeticException e) {
             throw new DadosInvalidosException("Pontuação excede o limite permitido.");
         }
+    }
+
+    public Produto comReajuste(BigDecimal taxa) {
+        validarTaxa(taxa);
+        if (tipo != TipoProduto.IMPORTADO) return this;
+        BigDecimal fator = BigDecimal.ONE.add(taxa.movePointLeft(2));
+        return new Produto(codigo, preco.multiply(fator).setScale(2, RoundingMode.HALF_UP), estoque, tipo, pontuacaoPopularidade);
+    }
+
+    public static void validarTaxa(BigDecimal taxa) {
+        if (taxa == null || taxa.compareTo(TAXA_MINIMA) < 0) throw new DadosInvalidosException("Informe uma taxa de reajuste maior ou igual a -100.");
     }
 
     private static void validarQuantidade(Integer quantidade) {

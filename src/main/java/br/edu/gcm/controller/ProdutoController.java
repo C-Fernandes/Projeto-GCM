@@ -4,12 +4,14 @@ import br.edu.gcm.service.ProdutoService;
 import br.edu.gcm.mapper.ProdutoMapper;
 import br.edu.gcm.dto.ProdutoCadastroDTO;
 import br.edu.gcm.dto.ProdutoDTO;
+import br.edu.gcm.dto.ReajusteDTO;
 import br.edu.gcm.dto.EstoqueDTO;
 import br.edu.gcm.dto.ErroDTO;
 import br.edu.gcm.dto.ErroEstoqueDTO;
 import br.edu.gcm.dto.MovimentacaoEstoqueDTO;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -17,6 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/loja/produto")
@@ -72,5 +75,15 @@ public class ProdutoController {
     @PutMapping("/{codigo}/saida")
     public EstoqueDTO saida(@PathVariable Integer codigo, @Valid @RequestBody MovimentacaoEstoqueDTO dados) {
         return mapper.paraEstoqueDTO(service.saida(codigo, dados.quantidade()));
+    }
+
+    @Operation(summary = "Reajustar preço dos importados", description = "Aplica a taxa percentual ao preço de todos os produtos importados. Os demais tipos não mudam.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Produtos importados com o novo preço", content = @Content(array = @ArraySchema(schema = @Schema(implementation = ProdutoDTO.class)))),
+        @ApiResponse(responseCode = "400", description = "Taxa ausente, não numérica ou menor que -100", content = @Content(schema = @Schema(implementation = ErroDTO.class)))
+    })
+    @PutMapping("/reajuste")
+    public List<ProdutoDTO> reajustar(@Valid @RequestBody ReajusteDTO dados) {
+        return service.reajustarImportados(dados.taxa()).stream().map(mapper::paraDTO).toList();
     }
 }
