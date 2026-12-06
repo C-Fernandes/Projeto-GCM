@@ -107,23 +107,31 @@ class ProdutoServiceTest {
     }
 
     @Test
-    void saidaMaiorQueSaldoPermiteEstoqueNegativoEAteLimiteInteiro() {
+    void saidaMaiorQueEstoqueLancaExcecaoSemAlterarEstoque() {
         cadastrar(1, "1", 5);
-        assertEquals(-1, service.saida(1, 6).getEstoque());
-        assertEquals(Integer.MIN_VALUE, service.saida(1, Integer.MAX_VALUE).getEstoque());
-        assertThrows(DadosInvalidosException.class, () -> service.saida(1, 1));
-        assertEquals(Integer.MIN_VALUE, service.buscar(1).getEstoque());
+        EstoqueInsuficienteException erro = assertThrows(EstoqueInsuficienteException.class, () -> service.saida(1, 6));
+        assertEquals("Estoque insuficiente para o produto 1", erro.getMessage());
+        assertThrows(EstoqueInsuficienteException.class, () -> service.saida(1, Integer.MAX_VALUE));
+        assertEquals(5, service.buscar(1).getEstoque());
     }
 
     @Test
-    void vendaComEstoqueNegativoRejeitaEProtegeOutrosItens() {
+    void saidaDeTodoOEstoqueZeraSemPermitirNegativo() {
+        cadastrar(1, "1", 5);
+        assertEquals(0, service.saida(1, 5).getEstoque());
+        assertThrows(EstoqueInsuficienteException.class, () -> service.saida(1, 1));
+        assertEquals(0, service.buscar(1).getEstoque());
+    }
+
+    @Test
+    void vendaComProdutoSemEstoqueRejeitaEProtegeOutrosItens() {
         cadastrar(1, "1", 5);
         cadastrar(2, "1", 0);
-        service.saida(2, 1);
-        assertThrows(EstoqueInsuficienteException.class,
+        EstoqueInsuficienteException erro = assertThrows(EstoqueInsuficienteException.class,
                 () -> service.vender(List.of(new ItemPedido(1, 1), new ItemPedido(2, 1))));
+        assertEquals("Estoque insuficiente para o produto 2", erro.getMessage());
         assertEquals(5, service.buscar(1).getEstoque());
-        assertEquals(-1, service.buscar(2).getEstoque());
+        assertEquals(0, service.buscar(2).getEstoque());
     }
 
     @Test
