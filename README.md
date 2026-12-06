@@ -96,6 +96,7 @@ Os workflows ficam em `.github/workflows/`:
 - `build-feature.yml` (Build de feature): a cada push em `feature/**`, resolve as dependências e compila, sem executar os testes.
 - `validacao-pull-request.yml` (Validação de pull request): a cada abertura ou atualização de pull request para `develop`, compila e executa os testes sobre o resultado do merge com a `develop`.
 - `tag-integracao.yml` (Marcação da configuração integrada): quando um pull request de uma branch `feature/` é aceito na `develop`, cria ou atualiza a tag `build-<nome da branch sem feature/>` no commit do merge.
+- `validacao-release-candidate.yml` (Validação de release candidate): a cada push de tag `rc-X.Y.Z` em um commit de `release/**`, compila, executa os testes e publica o relatório do Checkstyle como artefato `quality-<tag>.txt`.
 
 ### Proteção da branch develop
 
@@ -108,3 +109,41 @@ A `develop` tem uma regra de proteção de branch (Settings > Branches) com:
 ### Demonstração
 
 A sequência exigida na Tarefa 02 foi executada na branch `feature/21-demonstracao-workflows`: push com build bem-sucedido, pull request com um teste quebrado (validação falha e merge bloqueado), novo push com a correção (validação passa) e merge com criação da tag `build-21-demonstracao-workflows`. Os links das execuções estão na issue #21.
+
+## Entrega da Tarefa 03
+
+A versão 1.0 foi estabilizada na `release/1.0` enquanto as funcionalidades da versão 1.1 entravam na `develop`. Cada correção saiu da `release/1.0`, voltou para ela por pull request, ganhou uma tag `rc-1.0.x` e depois foi integrada à `develop`.
+
+### Release candidates
+
+Cada tag disparou o workflow de validação de release candidate, que publicou o relatório do Checkstyle como artefato. Para baixar o artefato é preciso estar logado no GitHub.
+
+| Tag | Execução do workflow | Artefato |
+|---|---|---|
+| `rc-1.0.0` | [execução](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47560507514) | [quality-rc-1.0.0.txt](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47560507514/artifacts/15949164106) |
+| `rc-1.0.1` | [execução](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47649172037) | [quality-rc-1.0.1.txt](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47649172037/artifacts/15987028286) |
+| `rc-1.0.2` | [execução](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47715012589) | [quality-rc-1.0.2.txt](https://github.com/C-Fernandes/Projeto-GCM/actions/runs/47715012589/artifacts/16014797766) |
+
+### Pull requests
+
+Funcionalidades da versão 1.1, integradas à `develop`:
+
+- Produto Destaque: [#36](https://github.com/C-Fernandes/Projeto-GCM/pull/36)
+- Produto Importado: [#39](https://github.com/C-Fernandes/Projeto-GCM/pull/39)
+
+Correções da versão 1.0, feitas na `release/1.0` e depois integradas à `develop`:
+
+- Bug 1, estoque insuficiente: [#37](https://github.com/C-Fernandes/Projeto-GCM/pull/37) (correção) e [#38](https://github.com/C-Fernandes/Projeto-GCM/pull/38) (integração)
+- Bug 2, valores inválidos: [#40](https://github.com/C-Fernandes/Projeto-GCM/pull/40) (correção) e [#41](https://github.com/C-Fernandes/Projeto-GCM/pull/41) (integração)
+
+O workflow de validação de release candidate entrou pelo [#35](https://github.com/C-Fernandes/Projeto-GCM/pull/35).
+
+### Histórico
+
+![Histórico da Tarefa 03, com as bifurcações e junções entre develop, release/1.0, feature e bugfix](docs/tarefa-03-historico.png)
+
+A imagem mostra as frentes em ordem cronológica, do mais recente para o mais antigo. Ela veio da saída deste comando, com os nomes das branches sem o prefixo `origin/`:
+
+```sh
+git log --graph --date-order --boundary --format='%h %ad%d %s' --date=format:'%d/%m %H:%M' origin/develop origin/release/1.0 ^build-21-demonstracao-workflows
+```
