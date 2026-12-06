@@ -52,13 +52,11 @@ public class ProdutoService {
     }
 
     public synchronized Venda vender(List<ItemPedido> pedidos) {
-        if (pedidos == null || pedidos.isEmpty()) throw new DadosInvalidosException("Informe ao menos um item na venda.");
+        validarPedidos(pedidos);
         Map<Integer, Produto> atualizados = new HashMap<>();
         Map<Integer, Integer> quantidades = new HashMap<>();
         List<ItemVenda> itens = new ArrayList<>();
         for (ItemPedido pedido : pedidos) {
-            if (pedido == null) throw new DadosInvalidosException("Item da venda inválido.");
-            validarCodigo(pedido.codigo());
             Produto atual = atualizados.containsKey(pedido.codigo()) ? atualizados.get(pedido.codigo()) : buscar(pedido.codigo());
             Produto novo = atual.comSaida(pedido.quantidade());
             atualizados.put(pedido.codigo(), novo);
@@ -82,5 +80,14 @@ public class ProdutoService {
 
     private static void validarCodigo(Integer codigo) {
         if (codigo == null) throw new DadosInvalidosException("Informe o código do produto.");
+    }
+
+    private static void validarPedidos(List<ItemPedido> pedidos) {
+        if (pedidos == null || pedidos.isEmpty()) throw new DadosInvalidosException("Informe ao menos um item na venda.");
+        for (ItemPedido pedido : pedidos) {
+            if (pedido == null) throw new DadosInvalidosException("Item da venda inválido.");
+            validarCodigo(pedido.codigo());
+            if (pedido.quantidade() == null || pedido.quantidade() <= 0) throw new DadosInvalidosException("Informe uma quantidade inteira maior que zero.");
+        }
     }
 }
