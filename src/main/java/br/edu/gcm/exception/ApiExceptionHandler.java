@@ -1,6 +1,7 @@
 package br.edu.gcm.exception;
 
 import br.edu.gcm.dto.ErroDTO;
+import br.edu.gcm.dto.ErroEstoqueDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,8 +25,8 @@ public class ApiExceptionHandler {
         return erro(HttpStatus.NOT_FOUND, exception.getMessage());
     }
     @ExceptionHandler(EstoqueInsuficienteException.class)
-    public ResponseEntity<ErroDTO> estoqueInsuficiente(EstoqueInsuficienteException exception) {
-        return erro(HttpStatus.BAD_REQUEST, exception.getMessage());
+    public ResponseEntity<ErroEstoqueDTO> estoqueInsuficiente(EstoqueInsuficienteException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroEstoqueDTO(exception.getMessage()));
     }
     @ExceptionHandler(DadosInvalidosException.class)
     public ResponseEntity<ErroDTO> dadosInvalidos(DadosInvalidosException exception) {

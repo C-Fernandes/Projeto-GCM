@@ -57,7 +57,7 @@ public class ProdutoService {
             if (pedido == null) throw new DadosInvalidosException("Item da venda inválido.");
             validarCodigo(pedido.codigo());
             Produto atual = atualizados.containsKey(pedido.codigo()) ? atualizados.get(pedido.codigo()) : buscar(pedido.codigo());
-            Produto novo = atual.comSaidaParaVenda(pedido.quantidade());
+            Produto novo = atual.comSaida(pedido.quantidade());
             atualizados.put(pedido.codigo(), novo);
             quantidades.merge(pedido.codigo(), pedido.quantidade(), Math::addExact);
             itens.add(new ItemVenda(novo, pedido.quantidade()));

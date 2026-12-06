@@ -47,7 +47,7 @@ Para dar saída no estoque:
 curl -i -X PUT http://localhost:8080/loja/produto/1/saida -H "Content-Type: application/json" -d '{"quantidade":4}'
 ```
 
-O retorno é `200` com `codigo` e o `estoque` já descontado. A saída pode deixar o estoque negativo. Quantidade ausente, não inteira, menor que 1 ou que produza saldo abaixo do limite de inteiro retorna `400`. Produto inexistente retorna `404`. Em qualquer erro, o estoque fica como estava.
+O retorno é `200` com `codigo` e o `estoque` já descontado. Quantidade ausente, não inteira ou menor que 1 retorna `400`. Produto inexistente retorna `404`. Quantidade maior que o estoque retorna `409` com `{"erro": "Estoque insuficiente para o produto <codigo>"}`, pois o estoque não pode ficar negativo. Em qualquer erro, o estoque fica como estava.
 
 Para registrar uma venda:
 
@@ -55,7 +55,7 @@ Para registrar uma venda:
 curl -i -X POST http://localhost:8080/loja/venda -H "Content-Type: application/json" -d '{"itens":[{"codigo":1,"quantidade":2}]}'
 ```
 
-O retorno é `201` com o `total` da venda e, para cada item, `codigo`, `quantidade`, `subtotal` (`preco × quantidade`) e o `estoque` depois da saída. Lista de itens ausente ou vazia, item com campo inválido ou estoque insuficiente retorna `400`. Produto inexistente retorna `404`. A venda é tudo ou nada: se um item der erro, nenhum estoque muda.
+O retorno é `201` com o `total` da venda e, para cada item, `codigo`, `quantidade`, `subtotal` (`preco × quantidade`) e o `estoque` depois da saída. Lista de itens ausente ou vazia ou item com campo inválido retorna `400`. Produto inexistente retorna `404`. Estoque insuficiente em algum item retorna `409` com `{"erro": "Estoque insuficiente para o produto <codigo>"}`. A venda é tudo ou nada: se um item der erro, nenhum estoque muda.
 
 ## Front-end (console)
 

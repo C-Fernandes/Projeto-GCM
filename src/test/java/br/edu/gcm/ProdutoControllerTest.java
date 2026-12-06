@@ -176,31 +176,32 @@ class ProdutoControllerTest {
     }
 
     @Test
-    void saidaMaiorQueOEstoqueRetornaSaldoNegativo() throws Exception {
+    void saidaMaiorQueOEstoqueRetorna409SemAlterarEstoque() throws Exception {
+        String erro = "{\"erro\":\"Estoque insuficiente para o produto 303\"}";
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":303,\"preco\":10}"))
                 .andExpect(status().isCreated());
         mvc.perform(put("/loja/produto/303/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
-                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-1}", true));
+                .andExpect(status().isConflict()).andExpect(content().json(erro, true));
         mvc.perform(put("/loja/produto/303/entrada").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":5}"))
                 .andExpect(status().isOk());
         mvc.perform(put("/loja/produto/303/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":6}"))
-                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-2}", true));
+                .andExpect(status().isConflict()).andExpect(content().json(erro, true));
         mvc.perform(get("/loja/produto/303/estoque"))
-                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":-2}", true));
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":303,\"estoque\":5}", true));
     }
 
     @Test
-    void saidaAbaixoDoLimiteInteiroRetorna400SemAlterarEstoque() throws Exception {
+    void saidaDeTodoOEstoqueZeraERejeitaNovaSaida() throws Exception {
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":304,\"preco\":10}"))
                 .andExpect(status().isCreated());
-        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":2147483647}"))
+        mvc.perform(put("/loja/produto/304/entrada").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":3}"))
                 .andExpect(status().isOk());
-        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(Integer.MIN_VALUE));
-        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":1}"))
-                .andExpect(status().isBadRequest());
+        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":3}"))
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":304,\"estoque\":0}", true));
+        mvc.perform(put("/loja/produto/304/saida").contentType(MediaType.APPLICATION_JSON).content("{\"quantidade\":2147483647}"))
+                .andExpect(status().isConflict()).andExpect(content().json("{\"erro\":\"Estoque insuficiente para o produto 304\"}", true));
         mvc.perform(get("/loja/produto/304/estoque"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(Integer.MIN_VALUE));
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":304,\"estoque\":0}", true));
     }
 
     @Test
