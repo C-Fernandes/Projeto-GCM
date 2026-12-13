@@ -3,15 +3,18 @@ package br.edu.gcm.service;
 import br.edu.gcm.model.ItemPedido;
 import br.edu.gcm.model.ItemVenda;
 import br.edu.gcm.model.Produto;
+import br.edu.gcm.model.TipoProduto;
 import br.edu.gcm.model.Venda;
 import br.edu.gcm.exception.DadosInvalidosException;
 import br.edu.gcm.exception.ProdutoDuplicadoException;
 import br.edu.gcm.exception.ProdutoNaoEncontradoException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import org.springframework.stereotype.Service;
@@ -53,15 +56,28 @@ public class ProdutoService {
         validarPedidos(pedidos);
         validarEstoqueTotalPorProduto(pedidos);
         Map<Integer, Produto> atualizados = new HashMap<>();
+        Map<Integer, Integer> quantidades = new HashMap<>();
         List<ItemVenda> itens = new ArrayList<>();
         for (ItemPedido pedido : pedidos) {
             Produto atual = atualizados.containsKey(pedido.codigo()) ? atualizados.get(pedido.codigo()) : buscar(pedido.codigo());
             Produto novo = atual.comSaida(pedido.quantidade());
             atualizados.put(pedido.codigo(), novo);
+            quantidades.merge(pedido.codigo(), pedido.quantidade(), Math::addExact);
             itens.add(new ItemVenda(novo, pedido.quantidade()));
         }
+        atualizados.replaceAll((codigo, produto) -> produto.comPontosDeVenda(quantidades.get(codigo)));
         produtos.putAll(atualizados);
         return new Venda(itens);
+    }
+
+    public synchronized List<Produto> reajustarImportados(BigDecimal taxa) {
+        Produto.validarTaxa(taxa);
+        Map<Integer, Produto> reajustados = new TreeMap<>();
+        for (Produto produto : produtos.values()) {
+            if (produto.getTipo() == TipoProduto.IMPORTADO) reajustados.put(produto.getCodigo(), produto.comReajuste(taxa));
+        }
+        produtos.putAll(reajustados);
+        return List.copyOf(reajustados.values());
     }
 
     private static void validarCodigo(Integer codigo) {

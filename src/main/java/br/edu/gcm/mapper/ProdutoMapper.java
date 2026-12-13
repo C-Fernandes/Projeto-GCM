@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProdutoMapper {
     public Produto paraEntidade(ProdutoCadastroDTO dto) {
-        return new Produto(dto.codigo(), dto.preco());
+        return new Produto(dto.codigo(), dto.preco(), dto.tipo());
     }
     public ProdutoDTO paraDTO(Produto produto) {
-        return new ProdutoDTO(produto.getCodigo(), produto.getPreco(), produto.getEstoque());
+        return new ProdutoDTO(produto.getCodigo(), produto.getPreco(), produto.getEstoque(), produto.getTipo(), produto.getPontuacaoPopularidade());
     }
     public EstoqueDTO paraEstoqueDTO(Produto produto) {
         return new EstoqueDTO(produto.getCodigo(), produto.getEstoque());
