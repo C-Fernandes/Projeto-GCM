@@ -54,4 +54,4 @@ venda = expect("POST", "/loja/venda", {"itens": [{"codigo": 123, "quantidade": 3
 if venda.get("itens") != [{"codigo": 123, "quantidade": 3, "subtotal": 30, "estoque": 5}]:
     raise AssertionError(f"Itens da venda inesperados: {venda.get('itens')!r}")
 expect("GET", "/loja/produto/123/estoque", None, 200,
-       {"codigo": 123, "estoque": 6})
+       {"codigo": 123, "estoque": 5})
