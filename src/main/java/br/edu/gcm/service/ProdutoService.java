@@ -9,6 +9,7 @@ import br.edu.gcm.exception.ProdutoDuplicadoException;
 import br.edu.gcm.exception.ProdutoNaoEncontradoException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,7 @@ public class ProdutoService {
 
     public synchronized Venda vender(List<ItemPedido> pedidos) {
         validarPedidos(pedidos);
+        validarEstoqueTotalPorProduto(pedidos);
         Map<Integer, Produto> atualizados = new HashMap<>();
         List<ItemVenda> itens = new ArrayList<>();
         for (ItemPedido pedido : pedidos) {
@@ -64,6 +66,18 @@ public class ProdutoService {
 
     private static void validarCodigo(Integer codigo) {
         if (codigo == null) throw new DadosInvalidosException("Informe o código do produto.");
+    }
+
+    private void validarEstoqueTotalPorProduto(List<ItemPedido> pedidos) {
+        Map<Integer, Integer> totais = new LinkedHashMap<>();
+        for (ItemPedido pedido : pedidos) {
+            try {
+                totais.merge(pedido.codigo(), pedido.quantidade(), Math::addExact);
+            } catch (ArithmeticException e) {
+                throw new DadosInvalidosException("Quantidade total do produto excede o limite permitido.");
+            }
+        }
+        totais.forEach((codigo, total) -> buscar(codigo).comSaida(total));
     }
 
     private static void validarPedidos(List<ItemPedido> pedidos) {
