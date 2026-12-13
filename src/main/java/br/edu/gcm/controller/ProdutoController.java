@@ -32,10 +32,10 @@ public class ProdutoController {
         this.mapper = mapper;
     }
 
-    @Operation(summary = "Cadastrar produto", description = "Cria um produto com estoque inicial igual a zero.")
+    @Operation(summary = "Cadastrar produto", description = "Cria um produto com o estoque inicial informado ou zero quando omitido.")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Produto criado", content = @Content(schema = @Schema(implementation = ProdutoDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Campo obrigatório ausente ou tipo inválido", content = @Content(schema = @Schema(implementation = ErroDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Campo obrigatório ausente, tipo inválido, preço ou estoque inicial negativo", content = @Content(schema = @Schema(implementation = ErroDTO.class))),
         @ApiResponse(responseCode = "409", description = "Código já cadastrado", content = @Content(schema = @Schema(implementation = ErroDTO.class)))
     })
     @PostMapping

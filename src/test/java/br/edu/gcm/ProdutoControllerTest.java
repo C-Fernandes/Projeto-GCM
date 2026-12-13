@@ -205,6 +205,33 @@ class ProdutoControllerTest {
     }
 
     @Test
+    void cadastroComEstoqueInicialRetornaEPersisteOEstoque() throws Exception {
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":4701,\"preco\":59.90,\"tipo\":\"NORMAL\",\"estoque\":20}"))
+                .andExpect(status().isCreated())
+                .andExpect(content().json("{\"codigo\":4701,\"preco\":59.90,\"estoque\":20,\"tipo\":\"NORMAL\"}", true));
+        mvc.perform(get("/loja/produto/4701/estoque"))
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":4701,\"estoque\":20}", true));
+    }
+
+    @Test
+    void cadastroSemEstoqueInicialComecaComZero() throws Exception {
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":4702,\"preco\":59.90,\"tipo\":\"NORMAL\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.estoque").value(0));
+        mvc.perform(get("/loja/produto/4702/estoque"))
+                .andExpect(status().isOk()).andExpect(content().json("{\"codigo\":4702,\"estoque\":0}", true));
+    }
+
+    @Test
+    void cadastroRejeitaEstoqueInicialNegativoSemCadastrar() throws Exception {
+        mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":4703,\"preco\":59.90,\"tipo\":\"NORMAL\",\"estoque\":-1}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+        mvc.perform(get("/loja/produto/4703/estoque")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void cadastroRejeitaPrecoNegativo() throws Exception {
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":501,\"preco\":-1}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));

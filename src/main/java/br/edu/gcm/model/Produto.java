@@ -19,10 +19,15 @@ public class Produto {
     }
 
     public Produto(Integer codigo, BigDecimal preco, TipoProduto tipo) {
-        this(codigo, preco, 0, tipo == null ? TipoProduto.NORMAL : tipo,
+        this(codigo, preco, tipo, null);
+    }
+
+    public Produto(Integer codigo, BigDecimal preco, TipoProduto tipo, Integer estoqueInicial) {
+        this(codigo, preco, estoqueInicial == null ? 0 : estoqueInicial, tipo == null ? TipoProduto.NORMAL : tipo,
                 tipo == TipoProduto.DESTAQUE ? 10 : null);
         if (codigo == null) throw new DadosInvalidosException("Informe o código do produto.");
         if (preco == null || preco.signum() < 0) throw new DadosInvalidosException("Informe um preço maior ou igual a zero.");
+        if (estoque < 0) throw new DadosInvalidosException("Informe um estoque inicial maior ou igual a zero.");
     }
 
     private Produto(Integer codigo, BigDecimal preco, Integer estoque, TipoProduto tipo, Integer pontuacaoPopularidade) {
