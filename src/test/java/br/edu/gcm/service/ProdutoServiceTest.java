@@ -221,6 +221,38 @@ class ProdutoServiceTest {
         assertEquals(0, service.buscar(1).getEstoque());
     }
 
+    // Hotfix #48: quantidade total de cada produto na venda
+
+    @Test
+    void vendaComItensRepetidosAcimaDoEstoqueRejeitaSemAlterarEstoque() {
+        cadastrar(123, "10", 8);
+        EstoqueInsuficienteException erro = assertThrows(EstoqueInsuficienteException.class,
+                () -> service.vender(List.of(new ItemPedido(123, 5), new ItemPedido(123, 5))));
+        assertEquals("Estoque insuficiente para o produto 123", erro.getMessage());
+        assertEquals(8, service.buscar(123).getEstoque());
+    }
+
+    @Test
+    void vendaComItensRepetidosDentroDoEstoqueBaixaOTotal() {
+        cadastrar(123, "10", 8);
+        Venda venda = service.vender(List.of(new ItemPedido(123, 3), new ItemPedido(123, 5)));
+        assertEquals(0, new BigDecimal("80").compareTo(venda.total()));
+        assertEquals(0, service.buscar(123).getEstoque());
+    }
+
+    @Test
+    void vendaComItensRepetidosAcimaDoEstoqueNaoAlteraOutrosProdutos() {
+        cadastrar(123, "10", 8);
+        cadastrar(456, "5", 10);
+        assertThrows(EstoqueInsuficienteException.class,
+                () -> service.vender(List.of(new ItemPedido(456, 2), new ItemPedido(123, 5), new ItemPedido(123, 5))));
+        assertEquals(8, service.buscar(123).getEstoque());
+        assertEquals(10, service.buscar(456).getEstoque());
+        service.vender(List.of(new ItemPedido(456, 2), new ItemPedido(123, 4), new ItemPedido(123, 4)));
+        assertEquals(0, service.buscar(123).getEstoque());
+        assertEquals(8, service.buscar(456).getEstoque());
+    }
+
     // Fluxo completo das cinco operações
 
     @Test
