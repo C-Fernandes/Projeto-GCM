@@ -63,6 +63,27 @@ class ProdutoServiceTest {
     }
 
     @Test
+    void cadastraProdutoComEstoqueInicialInformado() {
+        Produto produto = service.cadastrar(new Produto(123, new BigDecimal("59.90"), TipoProduto.NORMAL, 20));
+        assertEquals(20, produto.getEstoque());
+        assertEquals(20, service.buscar(123).getEstoque());
+    }
+
+    @Test
+    void cadastraProdutoSemEstoqueInicialComEstoqueZero() {
+        service.cadastrar(new Produto(123, new BigDecimal("59.90"), TipoProduto.NORMAL, null));
+        assertEquals(0, service.buscar(123).getEstoque());
+    }
+
+    @Test
+    void cadastroRejeitaEstoqueInicialNegativoSemCadastrar() {
+        DadosInvalidosException erro = assertThrows(DadosInvalidosException.class,
+                () -> service.cadastrar(new Produto(123, new BigDecimal("59.90"), TipoProduto.NORMAL, -1)));
+        assertEquals("Informe um estoque inicial maior ou igual a zero.", erro.getMessage());
+        assertThrows(ProdutoNaoEncontradoException.class, () -> service.buscar(123));
+    }
+
+    @Test
     void cadastroDuplicadoLancaExcecaoEPreservaOriginal() {
         cadastrar(1, "10.00", 4);
         assertThrows(ProdutoDuplicadoException.class, () -> service.cadastrar(new Produto(1, new BigDecimal("99"))));
