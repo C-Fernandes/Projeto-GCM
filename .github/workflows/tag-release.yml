@@ -1,0 +1,54 @@
+name: Marcação de release
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+jobs:
+  marcar:
+    name: Marcar release
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o commit do merge na main
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - name: Calcular a próxima tag de release
+        id: versao
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/*) TIPO=release ;;
+            hotfix/*) TIPO=hotfix ;;
+            *) echo "A origem deve ser release/* ou hotfix/*."; exit 1 ;;
+          esac
+          ULTIMA=$(git ls-remote --tags --refs origin 'rel-*' | sed 's#^.*refs/tags/rel-##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1 || true)
+          if [ -z "$ULTIMA" ]; then
+            TAG="rel-1.0.0"
+          else
+            IFS=. read -r X Y Z <<< "$ULTIMA"
+            if [ "$TIPO" = "hotfix" ]; then
+              TAG="rel-$((10#$X)).$((10#$Y)).$((10#$Z + 1))"
+            else
+              TAG="rel-$((10#$X)).$((10#$Y + 1)).0"
+            fi
+          fi
+          ANTERIOR=${ULTIMA:+rel-$ULTIMA}
+          echo "Origem: $HEAD_REF ($TIPO)"
+          echo "Última tag: ${ANTERIOR:-nenhuma}"
+          echo "Nova tag: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Publicar a tag no commit do merge
+        env:
+          TAG: ${{ steps.versao.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
