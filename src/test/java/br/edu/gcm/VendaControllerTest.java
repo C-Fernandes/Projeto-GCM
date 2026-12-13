@@ -88,6 +88,34 @@ class VendaControllerTest {
                 .andExpect(jsonPath("$.paths['/loja/venda'].post.responses['404']").exists());
     }
 
+    @Test
+    void vendaComItensRepetidosAcimaDoEstoqueRetorna409SemAlterarEstoque() throws Exception {
+        cadastrarComEstoque(480, "10", 8);
+        vender("{\"itens\":[{\"codigo\":480,\"quantidade\":5},{\"codigo\":480,\"quantidade\":5}]}")
+                .andExpect(status().isConflict())
+                .andExpect(content().json("{\"erro\":\"Estoque insuficiente para o produto 480\"}", true));
+        assertEstoque(480, 8);
+    }
+
+    @Test
+    void vendaComItensRepetidosDentroDoEstoqueRetorna201() throws Exception {
+        cadastrarComEstoque(481, "10", 8);
+        vender("{\"itens\":[{\"codigo\":481,\"quantidade\":3},{\"codigo\":481,\"quantidade\":5}]}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(80));
+        assertEstoque(481, 0);
+    }
+
+    @Test
+    void vendaComItensRepetidosAcimaDoEstoqueNaoAlteraOutrosProdutos() throws Exception {
+        cadastrarComEstoque(482, "10", 8);
+        cadastrarComEstoque(483, "5", 10);
+        vender("{\"itens\":[{\"codigo\":483,\"quantidade\":2},{\"codigo\":482,\"quantidade\":5},{\"codigo\":482,\"quantidade\":5}]}")
+                .andExpect(status().isConflict())
+                .andExpect(content().json("{\"erro\":\"Estoque insuficiente para o produto 482\"}", true));
+        assertEstoque(482, 8);
+        assertEstoque(483, 10);
+    }
+
     private void cadastrarComEstoque(int codigo, String preco, int estoque) throws Exception {
         mvc.perform(post("/loja/produto").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"codigo\":" + codigo + ",\"preco\":" + preco + "}")).andExpect(status().isCreated());
